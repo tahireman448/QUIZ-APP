@@ -1,0 +1,39 @@
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, sans-serif;
+}
+
+body{
+    padding:20px;
+}
+
+.quiz-container{
+    width:400px;
+    margin:20px auto;
+}
+
+h1{
+    text-align:center;
+    margin-bottom:20px;
+}
+
+#quiz-box{
+    border:1px solid black;
+    padding:20px;
+}
+
+h2{
+    margin-bottom:15px;
+}
+
+.option{
+    margin:10px 0;
+}
+
+button{
+    margin-top:15px;
+    padding:8px 15px;
+    cursor:pointer;
+}
