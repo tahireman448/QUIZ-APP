@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz App</title>
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+body{
+    background:#f4f4f4;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+}
+.quiz-container{
+    width:450px;
+    background:#fff;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 0 10px rgba(0,0,0,.2);
+}
+h1{
+    text-align:center;
+    margin-bottom:20px;
+}
+#timer{
+    color:red;
+    text-align:right;
+    margin-bottom:15px;
+}
+h2{
+    margin-bottom:15px;
+}
+.option{
+    margin:12px 0;
+}
+.option label{
+    margin-left:8px;
+    cursor:pointer;
+}
+button{
+    margin-top:15px;
+    padding:10px 20px;
+    border:none;
+    background:#007bff;
+    color:#fff;
+    border-radius:5px;
+    cursor:pointer;
+}
+button:hover{
+    background:#0056b3;
+}
+</style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <h1>Quiz App</h1>
+
+    <div id="quiz-box">
+        <h3 id="timer">Time Left: 10s</h3>
+
+        <h2 id="question"></h2>
+
+        <div class="option">
+            <input type="radio" name="answer" id="a">
+            <label for="a" id="opt1"></label>
+        </div>
+
+        <div class="option">
+            <input type="radio" name="answer" id="b">
+            <label for="b" id="opt2"></label>
+        </div>
+
+        <div class="option">
+            <input type="radio" name="answer" id="c">
+            <label for="c" id="opt3"></label>
+        </div>
+
+        <div class="option">
+            <input type="radio" name="answer" id="d">
+            <label for="d" id="opt4"></label>
+        </div>
+
+        <button id="nextBtn">Next</button>
+    </div>
+</div>
+
+<script>
+const quizData = [
+{
+question:"What does HTML stand for?",
+a:"Hyper Text Markup Language",
+b:"Home Tool Markup Language",
+c:"Hyper Transfer Machine Language",
+d:"Hyper Text Machine Language",
+correct:"a"
+},
+{
+question:"Which language is used for styling web pages?",
+a:"HTML",
+b:"CSS",
+c:"Java",
+d:"Python",
+correct:"b"
+},
+{
+question:"Which language is used for web interactivity?",
+a:"CSS",
+b:"HTML",
+c:"JavaScript",
+d:"SQL",
+correct:"c"
+},
+{
+question:"Which company developed JavaScript?",
+a:"Microsoft",
+b:"Google",
+c:"Netscape",
+d:"Apple",
+correct:"c"
+},
+{
+question:"What does API stand for?",
+a:"Application Programming Interface",
+b:"Advanced Program Interface",
+c:"Application Process Integration",
+d:"Applied Program Internet",
+correct:"a"
+}
+];
+
+const question=document.getElementById("question");
+const opt1=document.getElementById("opt1");
+const opt2=document.getElementById("opt2");
+const opt3=document.getElementById("opt3");
+const opt4=document.getElementById("opt4");
+const answers=document.querySelectorAll("input[name='answer']");
+const nextBtn=document.getElementById("nextBtn");
+const timerElement=document.getElementById("timer");
+
+let currentQuestion=0;
+let score=0;
+let timer;
+let timeLeft=10;
+
+function deselectAnswers(){
+    answers.forEach(answer=>{
+        answer.checked=false;
+    });
+}
+
+function loadQuestion(){
+    deselectAnswers();
+
+    const q=quizData[currentQuestion];
+
+    question.innerText=(currentQuestion+1)+". "+q.question;
+    opt1.innerText=q.a;
+    opt2.innerText=q.b;
+    opt3.innerText=q.c;
+    opt4.innerText=q.d;
+
+    startTimer();
+}
+
+function getSelected(){
+    let answer=null;
+
+    answers.forEach((radio,index)=>{
+        if(radio.checked){
+            if(index===0) answer="a";
+            else if(index===1) answer="b";
+            else if(index===2) answer="c";
+            else answer="d";
+        }
+    });
+
+    return answer;
+}
+
+function startTimer(){
+    clearInterval(timer);
+
+    timeLeft=10;
+    timerElement.innerText="Time Left: "+timeLeft+"s";
+
+    timer=setInterval(()=>{
+        timeLeft--;
+        timerElement.innerText="Time Left: "+timeLeft+"s";
+
+        if(timeLeft<=0){
+            clearInterval(timer);
+            currentQuestion++;
+
+            if(currentQuestion<quizData.length){
+                loadQuestion();
+            }else{
+                showResult();
+            }
+        }
+    },1000);
+}
+
+function showResult(){
+    clearInterval(timer);
+
+    const percentage=((score/quizData.length)*100).toFixed(2);
+
+    document.getElementById("quiz-box").innerHTML=`
+        <h2>Quiz Finished</h2>
+        <br>
+        <p><strong>Score:</strong> ${score} / ${quizData.length}</p>
+        <br>
+        <p><strong>Percentage:</strong> ${percentage}%</p>
+        <br>
+        <button onclick="location.reload()">Restart Quiz</button>
+    `;
+}
+
+nextBtn.addEventListener("click",()=>{
+    const selected=getSelected();
+
+    if(selected===null){
+        alert("Please select an answer");
+        return;
+    }
+
+    if(selected===quizData[currentQuestion].correct){
+        score++;
+    }
+
+    currentQuestion++;
+
+    if(currentQuestion<quizData.length){
+        loadQuestion();
+    }else{
+        showResult();
+    }
+});
+
+loadQuestion();
+</script>
+
+</body>
+</html>
